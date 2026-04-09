@@ -1,0 +1,46 @@
+﻿@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome | ExtractorPro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #ffffff; }
+        .hero-bg { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen px-6">
+    <div class="max-w-3xl text-center space-y-6">
+        <div class="inline-flex items-center px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-600 font-bold text-xs uppercase tracking-widest mb-4">
+            Professional Data Extraction
+        </div>
+        <h1 class="text-5xl md:text-6xl font-extrabold text-gray-900 tracking-tight">
+            Welcome to <span class="text-indigo-600">ExtractorPro</span>
+        </h1>
+        <p class="text-lg text-gray-500 max-w-xl mx-auto leading-relaxed">
+            The ultimate tool for community intelligence. ExtractorPro allows you to batch-process thousands of user IDs to find verified personal websites, portfolio links, and external references with high accuracy.
+        </p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left py-8">
+            <div class="flex items-start gap-3 p-4 border rounded-xl shadow-sm">
+                <i data-lucide="check-circle" class="text-green-500 w-6 h-6"></i>
+                <div><h4 class="font-bold">Automated Batching</h4><p class="text-xs text-gray-400">Handle huge Excel files effortlessly.</p></div>
+            </div>
+            <div class="flex items-start gap-3 p-4 border rounded-xl shadow-sm">
+                <i data-lucide="check-circle" class="text-green-500 w-6 h-6"></i>
+                <div><h4 class="font-bold">Real-time Progress</h4><p class="text-xs text-gray-400">Cancel or Resume your process anytime.</p></div>
+            </div>
+        </div>
+
+        <a href="/Home/Index" class="inline-flex items-center gap-2 px-10 py-4 hero-bg text-white font-bold rounded-2xl shadow-lg hover:opacity-90 transition-all">
+            Explore the Website <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </a>
+    </div>
+
+    <script>lucide.createIcons();</script>
+</body>
+</html>

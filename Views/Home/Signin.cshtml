@@ -1,0 +1,165 @@
+﻿@{
+    Layout = null;
+}<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | ExtractorPro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f9fafb;
+        }
+        .hidden { display: none; }
+    </style>
+    </head>
+    <body class="min-h-screen flex items-center justify-center p-6">
+
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-gray-100 p-10">
+            <div class="text-center mb-10">
+                <div class="inline-flex p-3 rounded-2xl bg-indigo-600 text-white mb-4">
+                    <i data-lucide="shield-check" class="w-8 h-8"></i>
+                </div>
+                <h2 id="formTitle" class="text-3xl font-bold text-gray-900">Welcome Back</h2>
+                <p id="formSubtitle" class="text-gray-500 mt-2">Enter your credentials to access ExtractorPro</p>
+            </div>
+
+            <div id="loginSection" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="absolute left-3 top-3 w-5 h-5 text-gray-400"></i>
+                        <input type="email" id="email" placeholder="name@company.com"
+                               class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-semibold text-gray-700">Password</label>
+                        <button onclick="toggleView('forgot')" class="text-xs font-bold text-indigo-600 hover:underline">Forgot Password?</button>
+                    </div>
+                    <div class="relative">
+                        <i data-lucide="lock" class="absolute left-3 top-3 w-5 h-5 text-gray-400"></i>
+                        <input type="password" id="password" placeholder="••••••••"
+                               class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                    </div>
+                </div>
+
+                <button onclick="loginUser()" class="w-full py-4 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all active:scale-[0.98]">
+                    Sign In
+                </button>
+            </div>
+
+            <div id="forgotSection" class="space-y-5 hidden">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Registered Email Address</label>
+                    <div class="relative">
+                        <i data-lucide="mail" class="absolute left-3 top-3 w-5 h-5 text-gray-400"></i>
+                        <input type="email" id="resetEmail" placeholder="Enter your registered email"
+                               class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">New Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="absolute left-3 top-3 w-5 h-5 text-gray-400"></i>
+                        <input type="password" id="newPassword" placeholder="••••••••"
+                               class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                    </div>
+                </div>
+
+                <button onclick="updatePassword()" class="w-full py-4 bg-green-600 text-white font-bold rounded-xl hover:bg-green-700 shadow-lg shadow-green-100 transition-all active:scale-[0.98]">
+                    Update Password
+                </button>
+                
+                <div class="text-center">
+                    <button onclick="toggleView('login')" class="text-sm font-bold text-gray-500 hover:text-indigo-600">Back to Sign In</button>
+                </div>
+            </div>
+
+            <div class="mt-8 text-center text-sm text-gray-500">
+                Don't have an account?
+                <a href="/Home/Signup" class="text-indigo-600 font-bold hover:underline">Create an account</a>
+            </div>
+        </div>
+
+        <script>
+            lucide.createIcons();
+
+            function toggleView(view) {
+                const loginSection = document.getElementById("loginSection");
+                const forgotSection = document.getElementById("forgotSection");
+                const title = document.getElementById("formTitle");
+                const subtitle = document.getElementById("formSubtitle");
+
+                if (view === 'forgot') {
+                    loginSection.classList.add("hidden");
+                    forgotSection.classList.remove("hidden");
+                    title.innerText = "Reset Password";
+                    subtitle.innerText = "Enter your email and a new password to update.";
+                } else {
+                    loginSection.classList.remove("hidden");
+                    forgotSection.classList.add("hidden");
+                    title.innerText = "Welcome Back";
+                    subtitle.innerText = "Enter your credentials to access ExtractorPro";
+                }
+            }
+
+            async function updatePassword() {
+                const email = document.getElementById("resetEmail").value.trim();
+                const newPassword = document.getElementById("newPassword").value.trim();
+
+                if (!email || !newPassword) {
+                    alert("Please fill in both fields.");
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append("email", email);
+                formData.append("newPassword", newPassword);
+
+                try {
+                    const res = await fetch('/Home/UpdatePassword', { method: 'POST', body: formData });
+                    const result = await res.json();
+                    
+                    alert(result.message);
+                    if (result.success) {
+                        toggleView('login');
+                    }
+                } catch (e) {
+                    alert("An error occurred while updating the password.");
+                }
+            }
+
+            async function loginUser() {
+                const email = document.getElementById("email").value.trim();
+                const password = document.getElementById("password").value.trim();
+
+                if (!email || !password) {
+                    alert("Please enter correct details.");
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append("email", email);
+                formData.append("password", password);
+
+                try {
+                    const res = await fetch('/Home/Login', { method: 'POST', body: formData });
+                    const result = await res.json();
+
+                    if (result.success) {
+                        window.location.href = '/Home/Welcome';
+                    } else {
+                        alert(result.message);
+                    }
+                } catch (e) {
+                    alert("Connection failed. Check your network.");
+                }
+            }
+        </script>
+    </body></html>

@@ -1,0 +1,281 @@
+﻿@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Extractor Pro | Clean</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+    body { font-family: 'Inter', sans-serif; background-color: #f9fafb; color: #111827; }
+    .ui-card { background: #ffffff; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+    
+    /* Custom Scrollbar */
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 10px; }
+
+    #loader { display: none; }
+    #successModal, #ratingModal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(2px); z-index: 9999; align-items: center; justify-content: center; }
+    
+    .star-icon { color: #d1d5db; fill: none; transition: all 0.2s; }
+    .star-active { color: #facc15 !important; fill: #facc15 !important; }
+
+    /* Sticky Header Fix */
+    .sticky-header th { position: sticky; top: 0; background-color: #f9fafb; z-index: 10; box-shadow: inset 0 -1px 0 #e5e7eb; }
+</style>
+</head>
+<body class="antialiased min-h-screen">
+    
+    <div id="ratingModal">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl text-center w-80">
+            <h3 class="text-xl font-bold mb-4 text-gray-900">Rate Us</h3>
+            <div class="flex justify-center gap-2 mb-6" id="starBox">
+                <i data-lucide="star" onclick="setStars(1)" class="star-icon w-8 h-8 cursor-pointer"></i>
+                <i data-lucide="star" onclick="setStars(2)" class="star-icon w-8 h-8 cursor-pointer"></i>
+                <i data-lucide="star" onclick="setStars(3)" class="star-icon w-8 h-8 cursor-pointer"></i>
+                <i data-lucide="star" onclick="setStars(4)" class="star-icon w-8 h-8 cursor-pointer"></i>
+                <i data-lucide="star" onclick="setStars(5)" class="star-icon w-8 h-8 cursor-pointer"></i>
+            </div>
+            <button onclick="submitRating()" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-colors">Submit Rating</button>
+        </div>
+    </div>
+
+    <div id="successModal">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full mx-4 shadow-2xl text-center">
+            <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="check-circle-2" class="w-10 h-10 text-green-600"></i></div>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">Successfully Done</h3>
+            <p class="text-gray-500 text-sm mb-6">All threads have been processed and links extracted.</p>
+            <button onclick="closeModal()" class="w-full py-3 bg-green-400 hover:bg-green-500 text-white font-bold rounded-xl shadow-lg">OK</button>
+        </div>
+    </div>
+
+    <div class="flex flex-col min-h-screen">
+        <header class="bg-white border-b border-gray-200 px-8 py-4">
+            <div class="max-w-6xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-indigo-600 p-2 rounded-lg text-white"><i data-lucide="database" class="w-5 h-5"></i></div>
+                    <h1 class="text-xl font-bold tracking-tight">Extractor<span class="text-indigo-600">Pro</span></h1>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-sm font-medium text-gray-500">Total Items: <span id="totalCount" class="text-gray-900 font-bold">0</span></div>
+                    <button onclick="exportFile()" class="flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-semibold rounded-lg hover:bg-gray-800 transition-all shadow-sm"><i data-lucide="download" class="w-4 h-4"></i> Export</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 p-8 max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="space-y-6">
+                <div class="ui-card rounded-xl p-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-4">Upload Source</label>
+                    <input type="file" id="fileInput" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 mb-4"/>
+                    <button onclick="processFile()" class="w-full bg-indigo-600 text-white font-bold py-2.5 rounded-lg hover:bg-indigo-700 transition-colors shadow-sm">Start Batch Process</button>
+                </div>
+
+                <div class="ui-card rounded-xl p-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-4">Direct Search</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="singleIdInput" placeholder="Enter ID..." class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <button onclick="searchSingleId()" class="bg-white border border-gray-300 p-2 rounded-lg hover:bg-gray-50"><i data-lucide="search" class="w-4 h-4 text-gray-600"></i></button>
+                    </div>
+                </div>
+
+                <div id="emailSection" class="ui-card rounded-xl p-6 border-l-4 border-l-green-500" style="display: none;">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Send via Email</label>
+                    <div class="flex flex-col gap-2">
+                        <input type="email" id="emailInput" placeholder="Recipient Gmail..." class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-500 outline-none">
+                        <button onclick="sendEmail()" id="sendEmailBtn" class="w-full bg-green-600 text-white font-bold py-2 rounded-lg hover:bg-green-700 flex items-center justify-center gap-2 shadow-sm">
+                            <i data-lucide="send" class="w-4 h-4"></i> Send Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="md:col-span-2 space-y-6">
+                <div id="loader" class="ui-card rounded-xl p-6 border-l-4 border-l-indigo-600">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3"><i data-lucide="refresh-cw" class="w-4 h-4 text-indigo-600 animate-spin"></i><span class="text-sm font-bold text-gray-900">Processing Threads...</span></div>
+                        <span id="progressLabel" class="text-sm font-bold text-indigo-600">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden mb-6"><div id="progressBar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 0%"></div></div>
+                    <div class="flex justify-center mb-6">
+                        <button onclick="cancelProcess()" class="flex items-center gap-2 px-6 py-2 border border-red-200 text-red-600 text-xs font-bold uppercase tracking-wider rounded-lg hover:bg-red-50 transition-all">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i> Cancel Process
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-gray-50 p-3 rounded-lg border border-gray-100"><p class="text-[10px] font-bold uppercase text-gray-500">Elapsed</p><p id="elapsedDisplay" class="text-sm font-mono font-bold text-gray-700">0s</p></div>
+                        <div class="bg-gray-50 p-3 rounded-lg border border-gray-100"><p class="text-[10px] font-bold uppercase text-gray-500">Remaining</p><p id="remainingDisplay" class="text-sm font-mono font-bold text-indigo-600">Calculating...</p></div>
+                    </div>
+                </div>
+
+                <div class="ui-card rounded-xl overflow-hidden">
+                    <div class="max-h-[500px] overflow-y-auto custom-scrollbar" id="tableContainer">
+                        <table class="w-full text-left border-collapse" id="resultTable">
+                            <thead class="sticky-header">
+                                <tr>
+                                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">ID</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase">Web Link</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 bg-white"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        let resultData = [];
+        let startTime;
+        let ratingVal = 0;
+        let processTimer;
+        let abortController;
+
+        function showModal() { document.getElementById("successModal").style.display = "flex"; }
+        function closeModal() { document.getElementById("successModal").style.display = "none"; }
+
+        async function processFile() {
+            const fileInput = document.getElementById("fileInput");
+            if (!fileInput.files[0]) { alert("Please select a file"); return; }
+            abortController = new AbortController();
+            document.getElementById("loader").style.display = "block";
+            document.getElementById("emailSection").style.display = "none";
+            startTime = Date.now();
+            let progress = 0;
+            processTimer = setInterval(() => { 
+                if (progress < 95) { 
+                    progress += (95 - progress) * 0.1; 
+                    updateLoaderUI(progress); 
+                } 
+            }, 500);
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+            try {
+                const res = await fetch('/Home/ProcessFile', { method: 'POST', body: formData, signal: abortController.signal });
+                resultData = await res.json();
+                clearInterval(processTimer);
+                updateLoaderUI(100);
+                renderTable(resultData);
+                document.getElementById("totalCount").innerText = resultData.length;
+                document.getElementById("emailSection").style.display = "block";
+                setTimeout(() => { document.getElementById("loader").style.display = "none"; showModal(); }, 1000);
+            } catch (e) {
+                if (e.name !== 'AbortError') { clearInterval(processTimer); alert("Scan failed."); document.getElementById("loader").style.display = "none"; }
+            }
+        }
+
+        async function sendEmail() {
+            const emailInput = document.getElementById("emailInput").value;
+            const sendBtn = document.getElementById("sendEmailBtn");
+            if (!emailInput) return alert("Please enter an email address");
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Sending...`;
+            lucide.createIcons();
+            try {
+                const res = await fetch('/Home/SendEmail', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: emailInput, data: resultData })
+                });
+                const resData = await res.json();
+                if (resData.success) alert("Email sent successfully!");
+                else alert("Error: " + resData.message);
+            } catch (e) { alert("Failed to send email"); }
+            finally {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i> Send Report`;
+                lucide.createIcons();
+            }
+        }
+
+        function cancelProcess() {
+            if (confirm("Cancel the current extraction?")) {
+                if (abortController) abortController.abort();
+                clearInterval(processTimer);
+                document.getElementById("loader").style.display = "none";
+                alert("Process Canceled.");
+            }
+        }
+
+        async function searchSingleId() {
+            const idInput = document.getElementById("singleIdInput");
+            if (!idInput.value) return;
+            try {
+                const res = await fetch(`/Home/GetSingleId?id=${idInput.value}`);
+                const data = await res.json();
+                resultData = data;
+                renderTable(resultData);
+                document.getElementById("totalCount").innerText = resultData.length;
+            } catch (e) { alert("ID not found."); }
+        }
+
+        function updateLoaderUI(progress) {
+            document.getElementById("progressBar").style.width = progress + "%";
+            document.getElementById("progressLabel").innerText = Math.round(progress) + "%";
+            if (startTime) {
+                const elapsed = Math.round((Date.now() - startTime) / 1000);
+                document.getElementById("elapsedDisplay").innerText = `${elapsed}s`;
+                if (progress > 5 && progress < 100) {
+                    const remaining = Math.round((elapsed / (progress / 100)) - elapsed);
+                    document.getElementById("remainingDisplay").innerText = `${remaining}s`;
+                } else { document.getElementById("remainingDisplay").innerText = `0s`; }
+            }
+        }
+
+        function renderTable(data) {
+            const tbody = document.querySelector("#resultTable tbody");
+            tbody.innerHTML = data.map(r => {
+                const url = r.link && r.link.length > 0 ? r.link : null;
+                let statusClass = url ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-400";
+                const linkHtml = url 
+                    ? `<a href="${url}" target="_blank" class="text-indigo-600 hover:text-indigo-800 hover:underline font-medium break-all">${url}</a>`
+                    : `<span class="text-gray-400 italic">None</span>`;
+                return `
+                <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4 font-mono text-xs text-gray-500">${r.id}</td>
+                <td class="px-6 py-4 text-sm">${linkHtml}</td>
+                <td class="px-6 py-4 text-center">
+                <span class="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase ${statusClass}">
+                    ${url ? 'Found' : 'Empty'}
+                </span>
+                </td>
+                </tr>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function exportFile() {
+            if (resultData.length === 0) return;
+            const res = await fetch('/Home/ExportFile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(resultData) });
+            const blob = await res.blob();
+            const a = document.createElement("a");
+            a.href = window.URL.createObjectURL(blob);
+            a.download = "Data_Export.xlsx";
+            a.click();
+            setTimeout(() => { document.getElementById("ratingModal").style.display = "flex"; }, 1000);
+        }
+
+        function setStars(n) {
+            ratingVal = n;
+            const stars = document.getElementById("starBox").querySelectorAll("svg, i");
+            stars.forEach((s, i) => { i < n ? s.classList.add("star-active") : s.classList.remove("star-active"); });
+        }
+
+        async function submitRating() {
+            if(ratingVal === 0) return alert("Please select a star rating");
+            const fd = new FormData();
+            fd.append("rating", ratingVal);
+            await fetch('/Home/SubmitRating', { method: 'POST', body: fd });
+            alert("Thank you for your feedback!");
+            document.getElementById('ratingModal').style.display = 'none';
+            setStars(0);
+        }
+    </script>
+</body>
+</html>
